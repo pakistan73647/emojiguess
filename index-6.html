@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#17123b" />
+  <title>EmojiQuest — Guess the Emoji Quiz Game</title>
+  <meta name="description" content="Play EmojiQuest! Guess movies, food, daily phrases, animals, objects, and sports from emojis. Multiple difficulty levels, hints, timers, and high scores." />
+  <style>
+    :root {
+      --bg1: #0f0c29;
+      --bg2: #302b63;
+      --bg3: #24243e;
+      --accent: #ff4d94;
+      --accent2: #7c3aed;
+      --accent3: #06b6d4;
+      --glass: rgba(255, 255, 255, 0.08);
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
+    body {
+      min-height: 100vh;
+      color: var(--text);
+      background: linear-gradient(-45deg, #0f0c29, #302b63, #1e1b4b, #4c1d95);
+      background-size: 400% 400%;
+      animation: gradientBG 12s ease infinite;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+    }
+
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .ad-slot {
+      width: 100%;
+      min-height: 66px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.035);
+      border: 1px solid rgba(255,255,255,0.09);
+      color: rgba(255,255,255,0.45);
+      font-size: 10px;
+      text-align: center;
+      overflow: hidden;
+    }
+    .ad-label { font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; opacity: .65; }
+    .ad-content { width: 320px; max-width: 100%; min-height: 50px; display:flex; justify-content:center; align-items:center; overflow:hidden; }
+    .ad-300 { width:300px; min-height:250px; }
+
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .header { text-align: center; margin-bottom: 18px; }
+    .logo {
+      font-size: 2.2rem;
+      font-weight: 900;
+      background: linear-gradient(90deg, #ff7eb3, #a78bfa, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+    }
+    .subtitle { color: var(--muted); font-size: 0.95rem; margin-top: 4px; }
+    .best-badge {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .section-label {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      margin: 18px 0 10px;
+      font-weight: 700;
+    }
+    .pill-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+    .pill {
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .pill:hover { transform: translateY(-2px); background: rgba(255,255,255,0.12); }
+    .pill.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-color: transparent;
+      box-shadow: 0 6px 20px rgba(255, 77, 148, 0.35);
+    }
+    .btn-primary {
+      width: 100%; margin-top: 24px; padding: 16px; border: none; border-radius: 16px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff;
+      font-size: 1.1rem; font-weight: 800; cursor: pointer;
+      box-shadow: 0 10px 28px rgba(124, 58, 237, 0.45);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(255, 77, 148, 0.5); }
+    .btn-secondary {
+      padding: 10px 16px; border-radius: 12px; border: 1px solid var(--glass-border);
+      background: rgba(255,255,255,0.08); color: var(--text); font-weight: 700; cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-secondary:hover { background: rgba(255,255,255,0.15); }
+    .hud {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+      gap: 10px; margin-bottom: 14px; font-weight: 700; font-size: 0.92rem;
+    }
+    .hud-pill { padding: 6px 12px; border-radius: 12px; background: rgba(255,255,255,0.08); border: 1px solid var(--glass-border); }
+    .timer-track { width: 100%; height: 8px; background: rgba(255,255,255,0.12); border-radius: 999px; overflow: hidden; margin-bottom: 20px; }
+    .timer-bar { height: 100%; width: 100%; background: linear-gradient(90deg, #10b981, #06b6d4); transition: width 0.2s linear; }
+    .emoji-stage {
+      text-align: center; padding: 28px 16px; border-radius: 20px; background: rgba(0,0,0,0.22);
+      border: 1px solid rgba(255,255,255,0.1); margin-bottom: 18px;
+    }
+    .emoji-category { display: inline-block; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1px; color: #a5b4fc; margin-bottom: 10px; font-weight: 700; }
+    .emoji-display { font-size: clamp(2.8rem, 8vw, 4.2rem); line-height: 1.25; letter-spacing: 6px; user-select: none; }
+    .hint-box { margin-top: 12px; padding: 8px 14px; border-radius: 12px; background: rgba(245,158,11,0.14); border: 1px solid rgba(245,158,11,0.35); color: #fde68a; font-size: 0.88rem; display: none; }
+    .options-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    @media (max-width: 520px) { .options-grid { grid-template-columns: 1fr; } .card { padding: 20px 16px; } }
+    .option-btn {
+      min-height: 62px; padding: 15px 14px; border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.28); color: #fff;
+      font-size: 1rem; font-weight: 800; letter-spacing: 0.1px;
+      cursor: pointer; text-shadow: 0 1px 3px rgba(0,0,0,0.28);
+      box-shadow: 0 8px 18px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.22);
+      transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+    }
+    .option-btn:nth-child(4n + 1) { background: linear-gradient(135deg, #2563eb, #7c3aed); }
+    .option-btn:nth-child(4n + 2) { background: linear-gradient(135deg, #db2777, #9333ea); }
+    .option-btn:nth-child(4n + 3) { background: linear-gradient(135deg, #0891b2, #0f766e); }
+    .option-btn:nth-child(4n + 4) { background: linear-gradient(135deg, #ea580c, #ca8a04); }
+    .option-btn:hover:not(:disabled) { filter: brightness(1.16) saturate(1.12); transform: translateY(-3px) scale(1.015); box-shadow: 0 12px 24px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.3); }
+    .option-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    .option-btn:disabled { cursor: default; opacity: 0.88; }
+    .option-btn.correct { background: rgba(16, 185, 129, 0.28) !important; border-color: var(--success) !important; color: #d1fae5; }
+    .option-btn.wrong { background: rgba(239, 68, 68, 0.28) !important; border-color: var(--danger) !important; color: #fee2e2; }
+    .controls-row { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; gap: 10px; }
+    .hidden { display: none !important; }
+    .result-rank { font-size: 3.5rem; margin-bottom: 6px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0; }
+    .stat-box { padding: 14px 10px; border-radius: 16px; background: rgba(255,255,255,0.06); border: 1px solid var(--glass-border); text-align: center; }
+    .stat-val { font-size: 1.4rem; font-weight: 900; color: #38bdf8; }
+    .stat-lbl { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+    footer { text-align: center; font-size: 0.8rem; color: rgba(255,255,255,0.45); margin-top: 8px; }
+
+    /* Final polish */
+    html { scroll-behavior: smooth; }
+    body { overflow-x: hidden; }
+    .container { max-width: 760px; gap: 18px; }
+    .card { position: relative; overflow: hidden; }
+    .card::before {
+      content: ""; position: absolute; inset: 0 0 auto; height: 2px;
+      background: linear-gradient(90deg, transparent, #ff4d94, #38bdf8, transparent);
+      opacity: .85;
+    }
+    .section-label { color: #d8ccff; }
+    .pill { min-height: 42px; }
+    .pill:focus-visible, .btn-primary:focus-visible, .btn-secondary:focus-visible {
+      outline: 3px solid #fff; outline-offset: 3px;
+    }
+    .btn-primary:active, .btn-secondary:active, .pill:active { transform: scale(.98); }
+    .btn-secondary:disabled { opacity: .45; cursor: not-allowed; }
+    .emoji-stage { box-shadow: inset 0 0 35px rgba(124,58,237,.12); }
+    .option-btn { min-width: 0; overflow-wrap: anywhere; }
+    .option-btn.correct { box-shadow: 0 0 0 2px rgba(16,185,129,.22), 0 8px 22px rgba(16,185,129,.18); }
+    .option-btn.wrong { box-shadow: 0 0 0 2px rgba(239,68,68,.22), 0 8px 22px rgba(239,68,68,.15); }
+    .timer-bar { border-radius: inherit; }
+    .stat-box { transition: transform .2s ease, background .2s ease; }
+    .stat-box:hover { transform: translateY(-3px); background: rgba(255,255,255,.1); }
+    @media (max-width: 520px) {
+      body { padding: 10px; }
+      .container { gap: 12px; }
+      .card { border-radius: 20px; }
+      .logo { font-size: 1.9rem; }
+      .hud { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .hud-pill { text-align: center; }
+      .controls-row { display: grid; grid-template-columns: 1fr 1fr; }
+      #nextBtn { grid-column: 1 / -1; }
+      .stats-grid { gap: 7px; }
+      .stat-box { padding: 12px 5px; }
+      .stat-val { font-size: 1.2rem; }
+      .ad-slot { border-radius: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="ad-slot" id="ad-top">
+      <!-- Adsterra Banner 320x50 -->
+      <div class="ad-label">Advertisement</div>
+      <div class="ad-content">
+        <script>
+          atOptions = {
+            'key' : '4427f192c9407f8a5d6d4504c85d75a1',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+          };
+        </script>
+        <script data-cfasync="false" src="https://bicea.org/22/4427f192c9407f8a5d6d4504c85d75a1"></script>
+      </div>
+    </div>
+
+    <div class="card" id="homeScreen">
+      <div class="header">
+        <div class="logo">🎮 EmojiQuest</div>
+        <div class="subtitle">Decode the emojis before time runs out!</div>
+        <div class="best-badge">🏆 Best Score: <span id="homeBest">0</span></div>
+      </div>
+      <div class="section-label">1. Select Category</div>
+      <div class="pill-grid" id="categoryPills"></div>
+      <div class="section-label">2. Select Difficulty &amp; Timer</div>
+      <div class="pill-grid" id="difficultyPills">
+        <button class="pill active" data-diff="easy">Easy (20s • 1x)</button>
+        <button class="pill" data-diff="medium">Medium (15s • 1.5x)</button>
+        <button class="pill" data-diff="hard">Hard (10s • 2x)</button>
+      </div>
+      <div class="section-label">3. Questions per Round</div>
+      <div class="pill-grid" id="lengthPills">
+        <button class="pill active" data-len="10">10 Questions</button>
+        <button class="pill" data-len="20">20 Questions</button>
+        <button class="pill" data-len="30">30 Questions</button>
+      </div>
+      <button class="btn-primary" id="startBtn">Start Game ▶</button>
+    </div>
+
+    <div class="card hidden" id="gameScreen">
+      <div class="hud">
+        <div class="hud-pill">Q: <span id="qIndex">1</span>/<span id="qTotal">10</span></div>
+        <div class="hud-pill">Score: <span id="scoreVal">0</span></div>
+        <div class="hud-pill">🔥 <span id="streakVal">0</span></div>
+        <div class="hud-pill">⏱ <span id="timeVal">20</span>s</div>
+      </div>
+      <div class="timer-track"><div class="timer-bar" id="timerBar"></div></div>
+      <div class="emoji-stage">
+        <div class="emoji-category" id="puzzleCat">Movies</div>
+        <div class="emoji-display" id="emojiDisplay">🦁👑</div>
+        <div class="hint-box" id="hintBox"></div>
+      </div>
+      <div class="options-grid" id="optionsGrid"></div>
+      <div class="controls-row">
+        <button class="btn-secondary" id="hintBtn">💡 Show Hint (-5 pts)</button>
+        <button class="btn-secondary" id="quitBtn">🏠 Menu</button>
+        <button class="btn-secondary hidden" id="nextBtn">Next ➡</button>
+      </div>
+    </div>
+
+    <div class="card hidden" id="resultScreen" style="text-align:center;">
+      <div class="result-rank" id="resultEmoji">🏆</div>
+      <h2 id="resultTitle" style="font-size:1.8rem;">Awesome Job!</h2>
+      <p class="subtitle" id="resultSubtitle">You decoded emojis like a pro.</p>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-val" id="resScore">0</div><div class="stat-lbl">Final Score</div></div>
+        <div class="stat-box"><div class="stat-val" id="resAcc">0%</div><div class="stat-lbl">Accuracy</div></div>
+        <div class="stat-box"><div class="stat-val" id="resStreak">0</div><div class="stat-lbl">Best Streak</div></div>
+      </div>
+      <div class="ad-slot" id="ad-results" style="min-height:90px; margin-bottom:14px;">
+        <!-- Adsterra Banner 300x250 -->
+        <div class="ad-label">Advertisement</div>
+        <div class="ad-content ad-300">
+          <script>
+            atOptions = {
+              'key' : '60494ed24779ad7a53a93767156005f9',
+              'format' : 'iframe',
+              'height' : 250,
+              'width' : 300,
+              'params' : {}
+            };
+          </script>
+          <script data-cfasync="false" src="https://bicea.org/22/60494ed24779ad7a53a93767156005f9"></script>
+        </div>
+      </div>
+      <button class="btn-primary" id="playAgainBtn">Play Again 🔄</button>
+      <button class="btn-secondary" id="backHomeBtn" style="width:100%; margin-top:10px;">Change Category / Settings</button>
+    </div>
+
+    <div class="ad-slot" id="ad-bottom" style="min-height:80px;">
+      <!-- Adsterra Native Banner -->
+      <div class="ad-label">Sponsored</div>
+      <script async fetchpriority="high" data-cfasync="false" src="https://bicea.org/21/4856faa6b28ca3fa10b0ca7ae4daace2"></script>
+      <div id="container-4856faa6b28ca3fa10b0ca7ae4daace2"></div>
+    </div>
+    <footer>© 2026 EmojiQuest • Free Online Emoji Puzzle Game</footer>
+  </div>
+
+  <!-- Adsterra Social Bar -->
+  <script data-cfasync="false" src="https://bicea.org/14/e0aa9889690613e9c38645c49528daf9"></script>
+
+  <script>
+    const PUZZLES = [
+      // Movies & TV
+      { cat: "Movies & TV", e: "🦁👑", a: "The Lion King", o: ["The Lion King", "Madagascar", "Tarzan", "Zootopia"], h: "Disney classic set in Africa." },
+      { cat: "Movies & TV", e: "🕷️🧑", a: "Spider-Man", o: ["Spider-Man", "Ant-Man", "Batman", "Iron Man"], h: "Neighborhood web-slinger." },
+      { cat: "Movies & TV", e: "🚢❄️💔", a: "Titanic", o: ["Titanic", "Frozen", "Jaws", "Life of Pi"], h: "A famous ship hits an iceberg." },
+      { cat: "Movies & TV", e: "⚡👓🧙", a: "Harry Potter", o: ["Harry Potter", "Lord of the Rings", "Doctor Strange", "Merlin"], h: "The boy who lived." },
+      { cat: "Movies & TV", e: "🦖🏞️", a: "Jurassic Park", o: ["Jurassic Park", "King Kong", "Godzilla", "Avatar"], h: "Dinosaurs brought back to life." },
+      { cat: "Movies & TV", e: "👻🚫", a: "Ghostbusters", o: ["Ghostbusters", "Casper", "Insidious", "Scooby-Doo"], h: "Who you gonna call?" },
+      { cat: "Movies & TV", e: "🏴‍☠️🗺️", a: "Pirates of the Caribbean", o: ["Pirates of the Caribbean", "Peter Pan", "One Piece", "Moana"], h: "Captain Jack Sparrow." },
+      { cat: "Movies & TV", e: "🧊❄️👸", a: "Frozen", o: ["Frozen", "Tangled", "Cinderella", "Brave"], h: "Let it go!" },
+      { cat: "Movies & TV", e: "🤡🎈", a: "It", o: ["It", "Joker", "Up", "Toy Story"], h: "Scary clown in the sewer." },
+      { cat: "Movies & TV", e: "🐼🥋", a: "Kung Fu Panda", o: ["Kung Fu Panda", "Karate Kid", "Mulan", "Zootopia"], h: "Po the Dragon Warrior." },
+      { cat: "Movies & TV", e: "🐠🔍", a: "Finding Nemo", o: ["Finding Nemo", "Shark Tale", "The Little Mermaid", "Luca"], h: "A father searches the ocean for his son." },
+      { cat: "Movies & TV", e: "🎈🏠", a: "Up", o: ["Up", "Inside Out", "Wall-E", "Soul"], h: "Flying house powered by balloons." },
+      { cat: "Movies & TV", e: "🦇🌃", a: "Batman", o: ["Batman", "Superman", "Moon Knight", "Daredevil"], h: "Protector of Gotham City." },
+      { cat: "Movies & TV", e: "💍🌋", a: "Lord of the Rings", o: ["Lord of the Rings", "Aladdin", "Shrek", "Hobbit"], h: "One ring to rule them all." },
+      { cat: "Movies & TV", e: "🤖❤️🌱", a: "WALL-E", o: ["WALL-E", "Transformers", "Big Hero 6", "Iron Giant"], h: "Tiny trash-compacting robot." },
+      { cat: "Movies & TV", e: "🐭👨‍🍳", a: "Ratatouille", o: ["Ratatouille", "Stuart Little", "Tom & Jerry", "Zootopia"], h: "A rat who dreams of being a chef." },
+      { cat: "Movies & TV", e: "🏎️💨", a: "Fast & Furious", o: ["Fast & Furious", "Cars", "Need for Speed", "Top Gun"], h: "Street racing and family." },
+      { cat: "Movies & TV", e: "🦍🏙️", a: "King Kong", o: ["King Kong", "Rampage", "Planet of the Apes", "Tarzan"], h: "Giant ape climbs a skyscraper." },
+      // Food & Drinks
+      { cat: "Food & Drinks", e: "🔥🐶", a: "Hot Dog", o: ["Hot Dog", "Chili Pepper", "Burger", "Sausage"], h: "Popular stadium snack." },
+      { cat: "Food & Drinks", e: "🧀🍔", a: "Cheeseburger", o: ["Cheeseburger", "Pizza", "Sandwich", "Taco"], h: "Beef patty with melted dairy." },
+      { cat: "Food & Drinks", e: "🍦🎂", a: "Ice Cream Cake", o: ["Ice Cream Cake", "Cupcake", "Donut", "Waffle"], h: "Cold birthday dessert." },
+      { cat: "Food & Drinks", e: "🍓🥛", a: "Strawberry Milkshake", o: ["Strawberry Milkshake", "Berry Pie", "Fruit Salad", "Smoothie"], h: "Pink sweet drink." },
+      { cat: "Food & Drinks", e: "🍿🎬", a: "Popcorn", o: ["Popcorn", "Nachos", "Pretzel", "Candy"], h: "Classic cinema snack." },
+      { cat: "Food & Drinks", e: "🍞🧈", a: "Butter Toast", o: ["Butter Toast", "Pancake", "Croissant", "Biscuit"], h: "Simple breakfast combo." },
+      { cat: "Food & Drinks", e: "🍕🇮🇹", a: "Italian Pizza", o: ["Italian Pizza", "Lasagna", "Pasta", "Calzone"], h: "Round cheesy favorite." },
+      { cat: "Food & Drinks", e: "🍫🍪", a: "Chocolate Chip Cookie", o: ["Chocolate Chip Cookie", "Brownie", "Fudge", "Oreo"], h: "Baked sweet treat with chips." },
+      { cat: "Food & Drinks", e: "☕❄️", a: "Iced Coffee", o: ["Iced Coffee", "Hot Chocolate", "Milk Tea", "Lemonade"], h: "Chilled caffeine boost." },
+      { cat: "Food & Drinks", e: "🍋💧", a: "Lemonade", o: ["Lemonade", "Orange Juice", "Sprite", "Tea"], h: "Sour and sweet summer drink." },
+      { cat: "Food & Drinks", e: "🍎🥧", a: "Apple Pie", o: ["Apple Pie", "Peach Cobbler", "Fruit Cake", "Tart"], h: "Classic warm fruit pastry." },
+      { cat: "Food & Drinks", e: "🥚🥓", a: "Bacon and Eggs", o: ["Bacon and Eggs", "Omelette", "Steak", "Burrito"], h: "Morning diner duo." },
+      // Objects & Tech
+      { cat: "Objects & Tech", e: "📱🔋", a: "Phone Charger", o: ["Phone Charger", "Laptop", "Power Bank", "Headphones"], h: "Gives your phone juice." },
+      { cat: "Objects & Tech", e: "⌚🧠", a: "Smartwatch", o: ["Smartwatch", "Alarm Clock", "Calculator", "Tablet"], h: "Wearable mini computer." },
+      { cat: "Objects & Tech", e: "🎧🎵", a: "Headphones", o: ["Headphones", "Speaker", "Microphone", "Radio"], h: "Private music listening." },
+      { cat: "Objects & Tech", e: "📸⚡", a: "Camera Flash", o: ["Camera Flash", "Thunderstorm", "Lightbulb", "Projector"], h: "Bright burst for photos." },
+      { cat: "Objects & Tech", e: "🔑🏠", a: "House Key", o: ["House Key", "Lock", "Doorbell", "Map"], h: "Unlocks your front door." },
+      { cat: "Objects & Tech", e: "📚🔍", a: "Dictionary", o: ["Dictionary", "Novel", "Comic", "Notebook"], h: "Used to look up word meanings." },
+      { cat: "Objects & Tech", e: "✉️💻", a: "Email", o: ["Email", "Text Message", "Website", "Blog"], h: "Digital letter." },
+      { cat: "Objects & Tech", e: "🕶️☀️", a: "Sunglasses", o: ["Sunglasses", "Glasses", "Binoculars", "Mirror"], h: "Protects your eyes outdoors." },
+      { cat: "Objects & Tech", e: "⏰😴", a: "Alarm Clock", o: ["Alarm Clock", "Stopwatch", "Calendar", "Pillow"], h: "Wakes you up in the morning." },
+      { cat: "Objects & Tech", e: "💳🛒", a: "Online Shopping", o: ["Online Shopping", "ATM", "Bank Loan", "Wallet"], h: "Paying for items in your cart." },
+      // Animals & Nature
+      { cat: "Animals & Nature", e: "🌈🌧️", a: "Rainbow", o: ["Rainbow", "Storm", "Waterfall", "Sunset"], h: "Appears after rain and sun." },
+      { cat: "Animals & Nature", e: "⭐🐟", a: "Starfish", o: ["Starfish", "Jellyfish", "Shark", "Octopus"], h: "Five-armed ocean creature." },
+      { cat: "Animals & Nature", e: "🦋🌸", a: "Butterfly", o: ["Butterfly", "Honeybee", "Dragonfly", "Ladybug"], h: "Colorful insect on flowers." },
+      { cat: "Animals & Nature", e: "🐧🧊", a: "Penguin", o: ["Penguin", "Polar Bear", "Seal", "Duck"], h: "Flightless bird in Antarctica." },
+      { cat: "Animals & Nature", e: "🌵☀️", a: "Desert", o: ["Desert", "Jungle", "Beach", "Savanna"], h: "Very hot and dry habitat." },
+      { cat: "Animals & Nature", e: "🐝🍯", a: "Honeybee", o: ["Honeybee", "Ant", "Wasp", "Beetle"], h: "Makes sweet golden nectar." },
+      { cat: "Animals & Nature", e: "🌙🐺", a: "Werewolf", o: ["Werewolf", "Fox", "Coyote", "Bat"], h: "Howls at the full moon." },
+      { cat: "Animals & Nature", e: "☀️🌻", a: "Sunflower", o: ["Sunflower", "Rose", "Tulip", "Daisy"], h: "Turns toward the light." },
+      { cat: "Animals & Nature", e: "🔥🦅", a: "Phoenix", o: ["Phoenix", "Dragon", "Eagle", "Falcon"], h: "Mythical bird reborn from ashes." },
+      { cat: "Animals & Nature", e: "🐢🏁", a: "Slow and Steady", o: ["Slow and Steady", "Fast Race", "Turtle Power", "Finish Line"], h: "Famous fable lesson." },
+      // Daily Phrases
+      { cat: "Daily Phrases", e: "⏰💰", a: "Time is Money", o: ["Time is Money", "Rich Clock", "Pay Later", "Save Time"], h: "Don't waste a second." },
+      { cat: "Daily Phrases", e: "💔🩹", a: "Broken Heart", o: ["Broken Heart", "Love Sick", "First Aid", "Heart Attack"], h: "Sad feeling after a breakup." },
+      { cat: "Daily Phrases", e: "🧠💡", a: "Bright Idea", o: ["Bright Idea", "Smart Brain", "Power Cut", "Genius Mind"], h: "A sudden clever thought." },
+      { cat: "Daily Phrases", e: "🔥❄️", a: "Hot and Cold", o: ["Hot and Cold", "Weather Report", "Spicy Ice", "Boiling"], h: "Opposite temperatures." },
+      { cat: "Daily Phrases", e: "🌍✈️", a: "World Tour", o: ["World Tour", "Space Trip", "Airport", "Passport"], h: "Traveling across the globe." },
+      { cat: "Daily Phrases", e: "🌧️🐈🐕", a: "Raining Cats and Dogs", o: ["Raining Cats and Dogs", "Pet Storm", "Wet Animals", "Bad Day"], h: "Heavy downpour idiom." },
+      { cat: "Daily Phrases", e: "🤫🤐", a: "Keep a Secret", o: ["Keep a Secret", "Quiet Zone", "No Talking", "Whisper"], h: "Don't tell anyone!" },
+      { cat: "Daily Phrases", e: "💪🏆", a: "No Pain No Gain", o: ["No Pain No Gain", "Gym Bro", "Winner", "Strong Man"], h: "Hard work brings success." },
+      { cat: "Daily Phrases", e: "💤🌙", a: "Good Night", o: ["Good Night", "Sweet Dreams", "Sleepy Head", "Midnight"], h: "Said before going to bed." },
+      { cat: "Daily Phrases", e: "🎉🎂", a: "Happy Birthday", o: ["Happy Birthday", "New Year", "Party Time", "Graduation"], h: "Yearly celebration of birth." },
+      // Sports & Gaming
+      { cat: "Sports & Gaming", e: "⚽🥅", a: "Football", o: ["Football", "Basketball", "Tennis", "Hockey"], h: "Goal!" },
+      { cat: "Sports & Gaming", e: "🏀🔥", a: "Basketball", o: ["Basketball", "Volleyball", "Dodgeball", "Baseball"], h: "Slam dunk sport." },
+      { cat: "Sports & Gaming", e: "🏏🏆", a: "Cricket", o: ["Cricket", "Baseball", "Golf", "Badminton"], h: "Bat, ball, and wickets." },
+      { cat: "Sports & Gaming", e: "⛏️💎", a: "Minecraft", o: ["Minecraft", "Roblox", "Terraria", "Fortnite"], h: "Blocky survival game." },
+      { cat: "Sports & Gaming", e: "🏎️🍌", a: "Mario Kart", o: ["Mario Kart", "Need for Speed", "Forza", "Asphalt"], h: "Watch out for banana peels!" },
+      { cat: "Sports & Gaming", e: "♟️👑", a: "Chess", o: ["Chess", "Checkers", "Ludo", "Poker"], h: "Checkmate the king." },
+      { cat: "Sports & Gaming", e: "🥊🔔", a: "Boxing", o: ["Boxing", "Wrestling", "Karate", "Judo"], h: "Saved by the bell." },
+      { cat: "Sports & Gaming", e: "🎳⚡", a: "Bowling", o: ["Bowling", "Pool", "Golf", "Curling"], h: "Knock down all 10 pins." },
+      { cat: "Sports & Gaming", e: "🎮🪂", a: "Battle Royale", o: ["Battle Royale", "RPG", "Puzzle", "Racing"], h: "Drop in and be the last one standing." },
+      { cat: "Sports & Gaming", e: "🎾🏆", a: "Tennis", o: ["Tennis", "Squash", "Ping Pong", "Badminton"], h: "Played with rackets over a net." }
+    ];
+
+    const CATEGORIES = ["All", "Movies & TV", "Food & Drinks", "Objects & Tech", "Animals & Nature", "Daily Phrases", "Sports & Gaming"];
+    const DIFF_CFG = { easy: { time: 20, mult: 1 }, medium: { time: 15, mult: 1.5 }, hard: { time: 10, mult: 2 } };
+    let selectedCat = "All";
+    let selectedDiff = "easy";
+    let selectedLen = 10;
+    let queue = [];
+    let currentIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let correctCount = 0;
+    let timer = null;
+    let timeLeft = 20;
+    let answered = false;
+    const el = id => document.getElementById(id);
+
+    function readBestScore() {
+      try { return Math.max(0, parseInt(localStorage.getItem("emojiquest_best") || "0", 10) || 0); }
+      catch (err) { return 0; }
+    }
+    let bestScore = readBestScore();
+    el("homeBest").textContent = bestScore;
+
+    const catWrap = el("categoryPills");
+    CATEGORIES.forEach(cat => {
+      const btn = document.createElement("button");
+      btn.className = "pill" + (cat === "All" ? " active" : "");
+      btn.textContent = cat;
+      btn.onclick = () => {
+        selectedCat = cat;
+        catWrap.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+      };
+      catWrap.appendChild(btn);
+    });
+
+    el("difficultyPills").querySelectorAll(".pill").forEach(btn => {
+      btn.onclick = () => {
+        selectedDiff = btn.dataset.diff;
+        el("difficultyPills").querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+      };
+    });
+    el("lengthPills").querySelectorAll(".pill").forEach(btn => {
+      btn.onclick = () => {
+        selectedLen = parseInt(btn.dataset.len, 10);
+        el("lengthPills").querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+      };
+    });
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startGame() {
+      const pool = selectedCat === "All" ? PUZZLES : PUZZLES.filter(p => p.cat === selectedCat);
+      queue = shuffle(pool).slice(0, Math.min(selectedLen, pool.length));
+      if (!queue.length) return;
+      currentIndex = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      correctCount = 0;
+      el("qTotal").textContent = queue.length;
+      el("scoreVal").textContent = 0;
+      el("streakVal").textContent = 0;
+      el("homeScreen").classList.add("hidden");
+      el("resultScreen").classList.add("hidden");
+      el("gameScreen").classList.remove("hidden");
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      answered = false;
+      clearInterval(timer);
+      const q = queue[currentIndex];
+      const cfg = DIFF_CFG[selectedDiff];
+      el("qIndex").textContent = currentIndex + 1;
+      el("puzzleCat").textContent = q.cat;
+      el("emojiDisplay").textContent = q.e;
+      el("hintBox").style.display = "none";
+      el("hintBox").textContent = "💡 Hint: " + q.h;
+      el("hintBtn").disabled = false;
+      el("nextBtn").classList.add("hidden");
+      const optsWrap = el("optionsGrid");
+      optsWrap.innerHTML = "";
+      shuffle(q.o).forEach(opt => {
+        const b = document.createElement("button");
+        b.className = "option-btn";
+        b.textContent = opt;
+        b.onclick = () => checkAnswer(b, opt, q.a);
+        optsWrap.appendChild(b);
+      });
+      timeLeft = cfg.time;
+      updateTimerUI(cfg.time);
+      timer = setInterval(() => {
+        timeLeft--;
+        updateTimerUI(cfg.time);
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          handleTimeout(q.a);
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI(maxTime) {
+      el("timeVal").textContent = Math.max(0, timeLeft);
+      const pct = (Math.max(0, timeLeft) / maxTime) * 100;
+      el("timerBar").style.width = pct + "%";
+      el("timerBar").style.background = pct < 30 ? "#ef4444" : "linear-gradient(90deg, #10b981, #06b6d4)";
+    }
+
+    function checkAnswer(btn, chosen, correct) {
+      if (answered) return;
+      answered = true;
+      clearInterval(timer);
+      const cfg = DIFF_CFG[selectedDiff];
+      el("optionsGrid").querySelectorAll(".option-btn").forEach(b => {
+        b.disabled = true;
+        if (b.textContent === correct) b.classList.add("correct");
+      });
+      if (chosen === correct) {
+        correctCount++;
+        streak++;
+        if (streak > bestStreak) bestStreak = streak;
+        const pts = Math.round((10 + timeLeft + Math.min(streak * 2, 10)) * cfg.mult);
+        score += pts;
+        el("scoreVal").textContent = score;
+        el("streakVal").textContent = streak;
+      } else {
+        btn.classList.add("wrong");
+        streak = 0;
+        el("streakVal").textContent = 0;
+      }
+      el("nextBtn").classList.remove("hidden");
+    }
+
+    function handleTimeout(correct) {
+      answered = true;
+      streak = 0;
+      el("streakVal").textContent = 0;
+      el("optionsGrid").querySelectorAll(".option-btn").forEach(b => {
+        b.disabled = true;
+        if (b.textContent === correct) b.classList.add("correct");
+      });
+      el("nextBtn").classList.remove("hidden");
+    }
+
+    el("hintBtn").onclick = () => {
+      if (answered) return;
+      el("hintBox").style.display = "block";
+      el("hintBtn").disabled = true;
+      score = Math.max(0, score - 5);
+      el("scoreVal").textContent = score;
+    };
+    el("nextBtn").onclick = () => {
+      currentIndex++;
+      if (currentIndex < queue.length) loadQuestion();
+      else finishGame();
+    };
+
+    function finishGame() {
+      el("gameScreen").classList.add("hidden");
+      el("resultScreen").classList.remove("hidden");
+      const acc = Math.round((correctCount / queue.length) * 100);
+      el("resScore").textContent = score;
+      el("resAcc").textContent = acc + "%";
+      el("resStreak").textContent = bestStreak;
+      if (score > bestScore) {
+        bestScore = score;
+        try { localStorage.setItem("emojiquest_best", String(bestScore)); } catch (err) {}
+        el("homeBest").textContent = bestScore;
+      }
+      if (acc >= 80) {
+        el("resultEmoji").textContent = "👑";
+        el("resultTitle").textContent = "Emoji Master!";
+        el("resultSubtitle").textContent = "Incredible decoding skills!";
+      } else if (acc >= 50) {
+        el("resultEmoji").textContent = "🔥";
+        el("resultTitle").textContent = "Great Job!";
+        el("resultSubtitle").textContent = "You're really good at this!";
+      } else {
+        el("resultEmoji").textContent = "🎯";
+        el("resultTitle").textContent = "Nice Try!";
+        el("resultSubtitle").textContent = "Play another round to beat your score.";
+      }
+    }
+
+    el("startBtn").onclick = startGame;
+    el("playAgainBtn").onclick = startGame;
+    el("quitBtn").onclick = () => {
+      clearInterval(timer);
+      el("gameScreen").classList.add("hidden");
+      el("homeScreen").classList.remove("hidden");
+    };
+    el("backHomeBtn").onclick = () => {
+      el("resultScreen").classList.add("hidden");
+      el("homeScreen").classList.remove("hidden");
+    };
+  </script>
+</body>
+</html>
